@@ -1,0 +1,47 @@
+[
+  {
+    "id": "6904d19f-269f-444f-8196-8203bf9c7e2c",
+    "name": "Wireless Mouse",
+    "category": "electronics",
+    "price": 19.99,
+    "inStock": true,
+    "createdAt": "2026-12-19T13:05:33.396Z",
+    "updatedAt": "2026-12-19T13:05:33.396Z"
+  },
+  {
+    "id": "838eb241-8cc3-4197-8f0d-c7de8c7ec582",
+    "name": "USB-C Cable",
+    "category": "electronics",
+    "price": 8.5,
+    "inStock": true,
+    "createdAt": "2026-12-19T13:05:33.396Z",
+    "updatedAt": "2026-12-19T13:05:33.396Z"
+  },
+  {
+    "id": "f33bf590-ddd2-45d5-b9b8-bae79a0684c0",
+    "name": "Notebook",
+    "category": "stationery",
+    "price": 3.25,
+    "inStock": true,
+    "createdAt": "2026-12-19T13:05:33.396Z",
+    "updatedAt": "2026-12-19T13:05:33.396Z"
+  },
+  {
+    "id": "97499ca3-88f3-4b81-9fcd-6ad4cbb17179",
+    "name": "Travel Backpack",
+    "category": "accessories",
+    "price": 45,
+    "inStock": false,
+    "createdAt": "2026-12-19T13:05:33.396Z",
+    "updatedAt": "2026-12-19T13:05:33.396Z"
+  },
+  {
+    "id": "441f8524-1bcd-4285-9802-5ebe3b17a16c",
+    "name": "Water Bottle",
+    "category": "home",
+    "price": 12.75,
+    "inStock": true,
+    "createdAt": "2026-12-19T13:05:33.396Z",
+    "updatedAt": "2026-12-19T13:05:33.396Z"
+  }
+]

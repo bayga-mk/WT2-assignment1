@@ -1,0 +1,386 @@
+{
+  "info": {
+    "name": "Assignment 1 - Products API | Baygali Zhumabay",
+    "description": "Variant 4, SE-2531. Start the API and run requests in order. POST saves a temporary product ID, then GET/PUT/PATCH/DELETE use that ID. The seed data is left unchanged.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "productId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "createdAt",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - API info",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"JSON content type\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.eql(\"application/json; charset=utf-8\"); });",
+              "pm.test(\"Correct student and variant\", function () { const data = pm.response.json().data; pm.expect(data.fullName).to.eql(\"Baygali Zhumabay\"); pm.expect(data.group).to.eql(\"SE-2531\"); pm.expect(data.variant).to.eql(4); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/"
+      },
+      "response": []
+    },
+    {
+      "name": "02 - List products",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"JSON content type\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.eql(\"application/json; charset=utf-8\"); });",
+              "pm.test(\"List count matches data\", function () { const body = pm.response.json(); pm.expect(body.data).to.be.an(\"array\"); pm.expect(body.count).to.eql(body.data.length); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/products"
+      },
+      "response": []
+    },
+    {
+      "name": "03 - Filter by category",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"JSON content type\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.eql(\"application/json; charset=utf-8\"); });",
+              "pm.test(\"Only electronics (case-insensitive)\", function () { const body = pm.response.json(); pm.expect(body.count).to.eql(body.data.length); body.data.forEach(function (product) { pm.expect(product.category.toLowerCase()).to.eql(\"electronics\"); }); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/products?category=ELECTRONICS"
+      },
+      "response": []
+    },
+    {
+      "name": "04 - Create product",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 201\", function () { pm.response.to.have.status(201); });",
+              "pm.test(\"JSON content type\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.eql(\"application/json; charset=utf-8\"); });",
+              "const product = pm.response.json().data;",
+              "pm.collectionVariables.set(\"productId\", product.id);",
+              "pm.collectionVariables.set(\"createdAt\", product.createdAt);",
+              "pm.test(\"Server-generated ID and timestamps\", function () { pm.expect(product.id).to.match(/^[0-9a-f-]{36}$/i); pm.expect(product.id).not.to.eql(\"client-id\"); pm.expect(product.createdAt).to.eql(product.updatedAt); pm.expect(product.createdAt).not.to.eql(\"fake\"); pm.expect(product).not.to.have.property(\"extra\"); });",
+              "pm.test(\"Location header\", function () { pm.expect(pm.response.headers.get(\"Location\")).to.eql(\"/api/products/\" + product.id); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": "{{baseUrl}}/api/products",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Postman Keyboard\",\n  \"category\": \"electronics\",\n  \"price\": 29.99,\n  \"inStock\": true,\n  \"id\": \"client-id\",\n  \"createdAt\": \"fake\",\n  \"updatedAt\": \"fake\",\n  \"extra\": \"ignored\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "05 - Get one product",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"JSON content type\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.eql(\"application/json; charset=utf-8\"); });",
+              "pm.test(\"Correct ID\", function () { pm.expect(pm.response.json().data.id).to.eql(pm.collectionVariables.get(\"productId\")); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/products/{{productId}}"
+      },
+      "response": []
+    },
+    {
+      "name": "06 - Replace product (PUT)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"JSON content type\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.eql(\"application/json; charset=utf-8\"); });",
+              "pm.test(\"Full replacement removes omitted optional field\", function () { const product = pm.response.json().data; pm.expect(product.name).to.eql(\"Postman Keyboard Pro\"); pm.expect(product).not.to.have.property(\"inStock\"); pm.expect(product.createdAt).to.eql(pm.collectionVariables.get(\"createdAt\")); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": "{{baseUrl}}/api/products/{{productId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Postman Keyboard Pro\",\n  \"category\": \"electronics\",\n  \"price\": 39.99\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "07 - Update product (PATCH)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"JSON content type\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.eql(\"application/json; charset=utf-8\"); });",
+              "pm.test(\"Only supplied fields changed\", function () { const product = pm.response.json().data; pm.expect(product.name).to.eql(\"Postman Keyboard Pro\"); pm.expect(product.price).to.eql(0); pm.expect(product.inStock).to.eql(false); pm.expect(product.createdAt).to.eql(pm.collectionVariables.get(\"createdAt\")); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": "{{baseUrl}}/api/products/{{productId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"price\": 0,\n  \"inStock\": false\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "08 - Delete product",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 204\", function () { pm.response.to.have.status(204); });",
+              "pm.test(\"Response body is empty\", function () { pm.expect(pm.response.text()).to.eql(\"\"); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/api/products/{{productId}}"
+      },
+      "response": []
+    },
+    {
+      "name": "09 - Invalid JSON (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 400\", function () { pm.response.to.have.status(400); });",
+              "pm.test(\"JSON content type\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.eql(\"application/json; charset=utf-8\"); });",
+              "pm.test(\"Error envelope\", function () { pm.expect(pm.response.json().error.status).to.eql(400); });",
+              "pm.test(\"Invalid JSON message\", function () { pm.expect(pm.response.json().error.message).to.eql(\"Invalid JSON\"); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": "{{baseUrl}}/api/products",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\":",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "10 - Validation error (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 400\", function () { pm.response.to.have.status(400); });",
+              "pm.test(\"JSON content type\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.eql(\"application/json; charset=utf-8\"); });",
+              "pm.test(\"Error envelope\", function () { pm.expect(pm.response.json().error.status).to.eql(400); });",
+              "pm.test(\"All four validation errors returned\", function () { const error = pm.response.json().error; pm.expect(error.message).to.eql(\"Validation failed\"); pm.expect(error.details).to.have.lengthOf(4); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": "{{baseUrl}}/api/products",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"category\": 42,\n  \"price\": -10,\n  \"inStock\": \"yes\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "11 - Record not found (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 404\", function () { pm.response.to.have.status(404); });",
+              "pm.test(\"JSON content type\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.eql(\"application/json; charset=utf-8\"); });",
+              "pm.test(\"Error envelope\", function () { pm.expect(pm.response.json().error.status).to.eql(404); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/products/00000000-0000-0000-0000-000000000000"
+      },
+      "response": []
+    },
+    {
+      "name": "12 - Unsupported method (405)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 405\", function () { pm.response.to.have.status(405); });",
+              "pm.test(\"JSON content type\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.eql(\"application/json; charset=utf-8\"); });",
+              "pm.test(\"Error envelope\", function () { pm.expect(pm.response.json().error.status).to.eql(405); });",
+              "pm.test(\"Correct Allow header\", function () { pm.expect(pm.response.headers.get(\"Allow\")).to.eql(\"GET, POST\"); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": "{{baseUrl}}/api/products",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Invalid method\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    }
+  ]
+}
